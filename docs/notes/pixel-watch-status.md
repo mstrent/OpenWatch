@@ -216,7 +216,7 @@ see the emulator design gate in the 2026-11-26 Lobe AI journal entry). **Current
    wear-install fixes (permissions, pipefail, compile sideloads), jank capture script. Fork-only,
    not for upstream: the debug Health Services probe (vendor library, even debug-only), these
    notes. Sort into small PRs against `Hale-MTU/OpenWatch`, each re-checked against `AGENTS.md`.
-   Split decided 2026-11-27: PR 2 install script — **open as #96**; PR 3 Pixel raw skin temperature +
+   Split decided 2026-11-27: PR 2 install script — **merged as #96 (2026-11-28)**; PR 3 Pixel raw skin temperature +
    skin_sensor token + phone toggle (after tonight's on-wrist check); PR 4 all-day skin, "now" card,
    variation tile/complication + caption wrap — the variation now comes from the phone (`PUT_DAY`),
    no `health-calculations` change (Matt, 2026-11-28); waits for #98. Not upstream: settings GC fix
@@ -344,6 +344,13 @@ Google Health. The existing Samsung paths for them stay untouched.
   and cross-linked the Issue Tracker issues himself.
 - Issue Tracker survey (signed in via Chrome) recorded in the sensor map under "What is closed
   to ordinary apps": open requests, three closed Infeasible, and GSR access withdrawn in Wear OS 6.
+
+### 2026-11-28 (afternoon, 2) — Claude Code
+- **#96 merged upstream** (2026-11-28 18:11 UTC), with the review fixes (`9e7298a`). First
+  upstream PR in. #98 and #99 open, awaiting review; heads `d921b34` and `0c64c94`.
+- Matt: leave #80 alone (no comment from us).
+- The phone-computed skin variation (`952bd70`) is on the fork branch only: it belongs to PR 4,
+  which waits for #98.
 
 ### 2026-11-28 (afternoon) — Claude Code (session: variation from the phone; #80)
 - **Decision (Matt): leave `health-calculations` alone; leverage upstream's own logic.** The
