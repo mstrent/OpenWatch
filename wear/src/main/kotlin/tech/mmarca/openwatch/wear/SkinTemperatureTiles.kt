@@ -7,19 +7,13 @@ import java.time.ZoneId
 /*
  * Skin temperature as Google Health shows it on the wrist: last night's variation from the
  * wearer's own baseline ([SkinVariation]), as a tile with the last week's nights and as a
- * complication. Both read only the held nights ([WearMetrics.SKIN_TEMPERATURE]); the
- * watch-only daytime minutes are the dashboard's "Skin temp now" alone.
+ * complication. Both show the phone's figures ([PhoneDays]); the watch-only daytime minutes
+ * are the dashboard's "Skin temp now" alone.
  */
 
-/** Rows the month of nights can hold: a night's minutes are some 500. */
-private const val SKIN_MONTH_ROWS = 40_000
-
-/** The variation now, from the store; blocks on it. */
-internal fun readSkinVariation(store: MetricStore, nowMillis: Long, zone: ZoneId): SkinVariation.Status {
-    val since = nowMillis - WearMetrics.SKIN_TEMPERATURE.retentionMillis
-    val nights = SkinVariation.nights(store.since(WearMetrics.SKIN_TEMPERATURE, since, SKIN_MONTH_ROWS), zone)
-    return SkinVariation.status(nights, Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate())
-}
+/** The variation now, from the days the phone last sent. */
+internal fun Context.readSkinVariation(nowMillis: Long, zone: ZoneId): SkinVariation.Status =
+    SkinVariation.status(PhoneDays(this).days.value, Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate())
 
 /** The figure both show: the signed variation, or a dash and why there is none. */
 internal fun Context.skinVariationFigure(status: SkinVariation.Status): TileFigure = when (status) {
@@ -42,7 +36,7 @@ class SkinTemperatureTileService : MetricTileService() {
     override val titleRes: Int = R.string.tile_skin_label
 
     override fun read(day: TileDay, chart: TileChart, store: MetricStore): MetricTileContent {
-        val status = readSkinVariation(store, day.nowMillis, ZoneId.systemDefault())
+        val status = readSkinVariation(day.nowMillis, ZoneId.systemDefault())
         val figure = skinVariationFigure(status)
         val title = getString(titleRes)
         val week = (status as? SkinVariation.Status.Delta)?.let { delta -> chart.deltas(delta.week.map { it.second }) }
@@ -66,7 +60,7 @@ class SkinTemperatureComplicationService : MetricComplicationService() {
     override val unitRes: Int = R.string.complication_skin_title
 
     override fun read(store: MetricStore, nowMillis: Long): Reading =
-        skinVariationFigure(readSkinVariation(store, nowMillis, ZoneId.systemDefault())).let { Reading(it.value, it.spoken) }
+        skinVariationFigure(readSkinVariation(nowMillis, ZoneId.systemDefault())).let { Reading(it.value, it.spoken) }
 
     override fun preview(): Reading =
         SkinVariation.formatDelta(PREVIEW_DELTA, WearSettings.unitSystem(this)).let { Reading(it, getString(R.string.tile_skin_spoken, it)) }

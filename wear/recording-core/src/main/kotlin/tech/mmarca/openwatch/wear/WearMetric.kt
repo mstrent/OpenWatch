@@ -132,8 +132,6 @@ object WearMetrics {
         decode = WearLinkProtocol::parseSkinMinute,
         timeOf = { it.epochMillis },
         onSameTime = WearMetric.OnSameTime.REPLACE,
-        // A month and two days: the nightly variation's baseline reads up to 30 earlier nights.
-        retentionMillis = WearMetric.MONTH_MILLIS + 2L * 24 * 60 * 60 * 1000,
     )
 
     /**
