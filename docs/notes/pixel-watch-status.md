@@ -349,6 +349,12 @@ Google Health. The existing Samsung paths for them stay untouched.
 - **#96 merged upstream** (2026-11-28 18:11 UTC), with the review fixes (`9e7298a`). First
   upstream PR in. #98 and #99 open, awaiting review; heads `d921b34` and `0c64c94`.
 - Matt: leave #80 alone (no comment from us).
+- #98 went CONFLICTING after upstream merged #86 (Samsung green PPG: `ppgGranted` ability, HRV
+  source SAMSUNG_PPG) next to our `skinSensor`. Merged `upstream/main` into the PR branch
+  (`549bd06`, a merge commit since force-push is blocked): both abilities kept, upstream's HRV
+  label/`nextHrvSource` inside our `if (samsung)`, upstream's HRV string + our skin string.
+  `verifyCi verifyWearCi` green; #98 and #99 now MERGEABLE (BLOCKED only on review). The fork
+  branch itself has not merged upstream yet: expect the same conflicts there.
 - The phone-computed skin variation (`952bd70`) is on the fork branch only: it belongs to PR 4,
   which waits for #98.
 
