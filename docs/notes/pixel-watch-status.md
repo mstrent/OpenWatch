@@ -345,6 +345,27 @@ Google Health. The existing Samsung paths for them stay untouched.
 - Issue Tracker survey (signed in via Chrome) recorded in the sensor map under "What is closed
   to ordinary apps": open requests, three closed Infeasible, and GSR access withdrawn in Wear OS 6.
 
+### 2026-11-28 (late midday) — Claude Code (session: PRs #98, #99)
+- **Opened [#98](https://github.com/Hale-MTU/OpenWatch/pull/98)** "Watch: skin temperature at night
+  from the Pixel Watch's own sensor" (branch `upstream/pixel-skin-temperature`, one commit
+  `d921b34`): raw sensor in a sleep hold only, `skin_sensor` token + phone switch, minute-mean
+  buffer, cached-reading fix, the on-change hold, skin_sensor only for the raw sensor. Left out
+  for PR 4: all-day series, Now card, tile/complication, caption wrap, `reports/` gitignore.
+  Night-only build itself not yet run overnight (said so in the PR).
+- **Opened [#99](https://github.com/Hale-MTU/OpenWatch/pull/99)** "Wear OS: a night's skin
+  temperature counts only the time asleep" (branch `upstream/skin-night-clip-to-sleep`,
+  `7164ce1` + `0c64c94`). **On-phone test found a bug:** Health Connect returns sessions *inside*
+  a range, not overlapping, so a late run missed the session begun the evening before; fixed with
+  a 30 h lookaround (as upstream's exercise read), test-first with an HC-faithful fake. Verified by
+  rewinding the phone's skin cursor to 04:58 (DB backup in the session scratchpad) and syncing
+  (Matt tapped Sync): 35 minutes → 32 kept, cut at 07:48 — a session ending 07:48–07:50,
+  presumably Google Health's (consumer account is back); OpenWatch's own ends 07:24. Any app's
+  session counts by design (Samsung users' vendor-owned nights). Fork: `a20c55f`.
+- Watch hold verified live on the wrist (09:37–09:45, one row a minute, no gaps).
+- Force-push to fork branches is blocked by the auto-mode classifier; add commits instead.
+- Still open: PR 4 (needs SkinVariation in `health-calculations`), #96 awaiting re-review.
+  Tonight: night report on the fork build. Watch: debuggable build.
+
 ### 2026-11-28 (midday) — Claude Code (session: #96 review)
 - Upstream maintainer reviewed #96 (COMMENTED). Verified each point; all three main ones were
   right. **The install starts the app (WearBootReceiver on package-replaced), and the process
