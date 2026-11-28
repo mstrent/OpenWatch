@@ -93,6 +93,7 @@ object HealthDataCatalog {
             write(Vo2MaxRecord::class),
             write(SleepSessionRecord::class),
             write(WeightRecord::class, R.string.health_data_note_garmin_weight),
+            write(HydrationRecord::class, R.string.health_data_note_garmin_hydration),
         ),
         HealthDataSection.WEAROS_WATCH to listOf(
             write(HeartRateRecord::class),
@@ -114,6 +115,8 @@ object HealthDataCatalog {
             write(BloodPressureRecord::class, R.string.health_data_note_wearos_entry),
             write(MindfulnessSessionRecord::class, R.string.health_data_note_wearos_mindfulness),
             write(BodyFatRecord::class, R.string.health_data_note_wearos_entry),
+            write(LeanBodyMassRecord::class, R.string.health_data_note_wearos_entry),
+            write(BodyWaterMassRecord::class, R.string.health_data_note_wearos_entry),
             write(BodyTemperatureRecord::class, R.string.health_data_note_wearos_entry),
             write(BloodGlucoseRecord::class, R.string.health_data_note_wearos_entry),
             write(HeightRecord::class, R.string.health_data_note_wearos_entry),

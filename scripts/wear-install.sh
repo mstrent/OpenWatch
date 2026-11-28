@@ -18,6 +18,10 @@
 # (steps), and the heart rate, background, skin temperature and SpO2 reads
 # (BODY_SENSORS before Android 16), then compiles a non-debuggable build.
 #
+# After the install it grants Bluetooth, notifications, activity recognition
+# (steps), and the heart rate, background, skin temperature and SpO2 reads
+# (BODY_SENSORS before Android 16), then compiles a non-debuggable build.
+#
 # Pair the computer first: scripts/wear-pair.sh. Guide: docs/how-to/wear-os-sideload.md
 set -euo pipefail
 # shellcheck source=lib/wear-adb.sh
@@ -105,7 +109,7 @@ compile_app() {
     # A sideloaded install sits at the `verify` filter (JIT only) until Android's
     # idle-and-charging dexopt, often the next night: on a Pixel Watch 5 that scrolled
     # the dashboard ~17% janky (p90 65 ms) against ~2% (p90 22 ms) once compiled
-    # (2026-11-26, docs/notes/pixel-watch-status.md). Write the shipped baseline
+    # (measured 2026-11-26 with `dumpsys gfxinfo`). Write the shipped baseline
     # profile, then compile against it now, the AndroidX ProfileInstaller recipe.
     # A debuggable build cannot be compiled (ART keeps it interpreted, ~45-65% janky),
     # so smoothness is never judged on one.

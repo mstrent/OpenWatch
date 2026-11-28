@@ -3,24 +3,31 @@ package tech.mmarca.openwatch.wear
 import android.annotation.SuppressLint
 import android.app.Application
 import android.bluetooth.BluetoothManager
+import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.wear.tiles.TileService
+import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
+import java.time.Year
 import kotlinx.coroutines.flow.StateFlow
-import tech.mmarca.openwatch.wearlink.Page
-import tech.mmarca.openwatch.wearlink.WearLinkEntry
-import tech.mmarca.openwatch.wearlink.WearLinkWorkout
+import tech.mmarca.healthcalculations.preferences.BiologicalSex
+import tech.mmarca.healthcalculations.preferences.BodyProfile
+import tech.mmarca.openwatch.wear.samsung.SamsungHealthPlatform
 import tech.mmarca.openwatch.wear.samsung.SamsungHeartRateFeed
 import tech.mmarca.openwatch.wear.samsung.SamsungHeartRateSource
 import tech.mmarca.openwatch.wear.samsung.SamsungIbiSource
+import tech.mmarca.openwatch.wear.samsung.SamsungPpgSource
 import tech.mmarca.openwatch.wear.samsung.SamsungSpotSource
 import tech.mmarca.openwatch.wear.workout.ActivityDetectionMonitor
 import tech.mmarca.openwatch.wear.workout.MetricStoreWorkoutRows
 import tech.mmarca.openwatch.wear.workout.WorkoutRecorder
 import tech.mmarca.openwatch.wear.workout.WorkoutState
 import tech.mmarca.openwatch.wear.workout.WorkoutStore
+import tech.mmarca.openwatch.wearlink.Page
+import tech.mmarca.openwatch.wearlink.WearLinkEntry
+import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 
 /**
  * Everything the watch app runs on, built by hand once per process
@@ -94,7 +101,12 @@ internal class WearGraph(private val app: Application) {
     val quickLog: WearQuickLogPreferences by lazy { WearQuickLogPreferences(app) }
 
     /** The settings as they change, on the watch or from the phone. The first read loads their file: off the main thread. */
-    val settings: StateFlow<WatchPreferences> by lazy { WearSettingsState(app).state }
+    val settings: StateFlow<WatchPreferences>
+        get() = settingsState.state
+
+    // Held for the process: SharedPreferences keeps its change listener only weakly, so a
+    // collected WearSettingsState would leave the flow at the value it had then.
+    private val settingsState: WearSettingsState by lazy { WearSettingsState(app) }
 
     val trust: WearTrustStore by lazy {
         WearTrustStore(app, linkState, secretKey).also { it.onPending = { pending -> phoneRequests.notify(pending) } }
@@ -118,6 +130,7 @@ internal class WearGraph(private val app: Application) {
     /** The night's SpO2 and a spot one take turns with the platform's tracker, which it starts for the first reader only. */
     private val spo2Claim = SensorClaim()
     private val samsungWindows: HrvWindowSource by lazy { SamsungIbiSource(samsungFeed, debug) }
+    private val samsungPpgWindows: HrvWindowSource by lazy { SamsungPpgSource(samsungFeed, debug) }
     private val spo2Source: SpotSource<Spo2Reading> by lazy { SamsungSpotSource.spo2(samsungFeed) }
     private val skinSource: SpotSource<SkinReading> by lazy { SensorSkinTemperatureSource(app, debug).takeIf { it.isAvailable } ?: SamsungSpotSource.skinTemperature(samsungFeed) }
 
@@ -165,6 +178,7 @@ internal class WearGraph(private val app: Application) {
             isHolding = { linkState.state.value.sleepHoldActive },
             ppg = ppgWindows,
             samsung = samsungWindows,
+            samsungPpg = samsungPpgWindows,
             claim = hrvClaim,
         )
     }
@@ -351,12 +365,20 @@ internal class WearGraph(private val app: Application) {
         spo2Granted = WearPermissions.hasOxygenSaturation(app),
         // The raw sensor only: on a Samsung watch the platform tracker is the source, and `samsung` says so.
         skinSensor = skinAllDay,
+        ppgGranted = WearPermissions.hasAdditionalHealthData(app),
     )
 
     /** A setting the phone changed: stored, and the running service follows. Link thread. */
     private fun applyPhonePreference(key: String, value: String): Boolean {
-        val next = WearPreferenceCodec.apply(WearSettings.read(app), abilities(), key, value) ?: return false
+        val held = WearSettings.read(app)
+        val next = WearPreferenceCodec.apply(held, abilities(), key, value) ?: return false
+        // The phone sends its shared settings, the goals, with every sync: one that changes nothing resets nothing.
+        if (next == held) return true
         WearSettings.write(app, next)
+        if (next.stepGoal != held.stepGoal) {
+            ComplicationDataSourceUpdateRequester.create(app, ComponentName(app, StepsComplicationService::class.java)).requestUpdateAll()
+        }
+        if (next.waterGoalMl != held.waterGoalMl) TileService.getUpdater(app).requestUpdate(QuickLogTileService::class.java)
         tellHost { onSettingsChanged() }
         return true
     }
