@@ -80,8 +80,8 @@ class SkinMinuteBufferTest {
     fun `flush writes the open minute and empties the buffer`() {
         val buffer = SkinMinuteBuffer()
         buffer.add(listOf(SkinReading(minute + 1_000, 34.0f, Float.NaN, measured = true)))
-        assertEquals(listOf(minute), buffer.flush().map { it.epochMillis })
-        assertTrue(buffer.flush().isEmpty())
+        assertEquals(listOf(minute), buffer.flush(minute + 30_000).map { it.epochMillis })
+        assertTrue(buffer.flush(minute + 30_000).isEmpty())
     }
 
     @Test
@@ -95,6 +95,48 @@ class SkinMinuteBufferTest {
             ),
         )
         assertEquals(listOf(minute, minute + 60_000), closed.map { it.epochMillis })
+    }
+
+    private fun skin(at: Long, celsius: Float) = SkinReading(at, celsius, Float.NaN, measured = true)
+
+    @Test
+    fun `an on-change source's silent minutes repeat its last value until the next point`() {
+        val buffer = SkinMinuteBuffer(holdLastMillis = 90 * 60_000L)
+        buffer.add(listOf(skin(minute + 1_000, 34.0f), skin(minute + 31_000, 34.2f)))
+        val closed = buffer.add(listOf(skin(minute + 3 * 60_000 + 1_000, 34.4f)))
+        assertEquals(listOf(minute, minute + 60_000, minute + 120_000), closed.map { it.epochMillis })
+        // The minute that had points is their mean; the silent ones hold the last point, not the mean.
+        assertEquals(listOf(3410, 3420, 3420), closed.map { it.skin100 })
+    }
+
+    @Test
+    fun `a silence longer than the hold limit is left empty`() {
+        val buffer = SkinMinuteBuffer(holdLastMillis = 30 * 60_000L)
+        buffer.add(listOf(skin(minute + 1_000, 34.0f)))
+        buffer.add(listOf(skin(minute + 40 * 60_000 + 1_000, 34.2f)))
+        val closed = buffer.add(listOf(skin(minute + 41 * 60_000 + 1_000, 34.4f)))
+        assertEquals(listOf(minute + 40 * 60_000), closed.map { it.epochMillis })
+    }
+
+    @Test
+    fun `flush holds the value up to the stop and then forgets it`() {
+        val buffer = SkinMinuteBuffer(holdLastMillis = 90 * 60_000L)
+        buffer.add(listOf(skin(minute + 1_000, 34.0f)))
+        val flushed = buffer.flush(minute + 4 * 60_000 + 5_000)
+        assertEquals(listOf(minute, minute + 60_000, minute + 120_000, minute + 180_000), flushed.map { it.epochMillis })
+        // Off the wrist in between: nothing is held across the stop.
+        buffer.add(listOf(skin(minute + 20 * 60_000 + 1_000, 34.2f)))
+        val closed = buffer.add(listOf(skin(minute + 21 * 60_000 + 1_000, 34.4f)))
+        assertEquals(listOf(minute + 20 * 60_000), closed.map { it.epochMillis })
+    }
+
+    @Test
+    fun `a batching source without a hold limit fills nothing`() {
+        val buffer = SkinMinuteBuffer()
+        buffer.add(listOf(skin(minute + 1_000, 34.0f)))
+        val closed = buffer.add(listOf(skin(minute + 5 * 60_000 + 1_000, 34.2f)))
+        assertEquals(listOf(minute), closed.map { it.epochMillis })
+        assertEquals(listOf(minute + 5 * 60_000), buffer.flush(minute + 9 * 60_000).map { it.epochMillis })
     }
 }
 

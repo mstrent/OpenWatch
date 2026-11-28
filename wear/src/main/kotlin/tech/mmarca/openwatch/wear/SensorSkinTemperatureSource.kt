@@ -17,8 +17,11 @@ import android.os.Handler
  * no such sensor, reports itself unavailable through [isAvailable], and
  * [WearGraph] keeps the Samsung platform's tracker.
  *
- * The sensor delivers on-change, real °C roughly every 30 s while worn, and
- * carries a single channel: skin, no ambient, so [SkinReading.ambientCelsius]
+ * The sensor delivers on-change, in 0.2 °C steps: every 30 s or so while the
+ * temperature moves, and on a steady night silent for up to 50 min while worn
+ * (Pixel Watch 5, 2026-11-28). So its silence means the value stands, and
+ * [SkinTemperatureRecorder] repeats the last one for up to [HOLD_LAST_MILLIS].
+ * It carries a single channel: skin, no ambient, so [SkinReading.ambientCelsius]
  * is NaN for every point. [SkinTemperatureRecorder] knows the channel is
  * absent and stamps a placeholder ambient only for the wire. Non-wake-up and
  * unbatched: recording all day, it must not wake the processor; its points
@@ -91,6 +94,9 @@ internal class SensorSkinTemperatureSource(
 
     companion object {
         private const val SKIN_SENSOR_TYPE = "com.google.sensor.skin_temperature"
+
+        /** How long a silence still means "unchanged": past the 50 min seen worn, short of a lost sensor. */
+        const val HOLD_LAST_MILLIS = 90 * 60_000L
 
         /** The sensor is on-change anyway; the delay asks for no more than its own ~30 s cadence. */
         private const val SAMPLING = SensorManager.SENSOR_DELAY_NORMAL

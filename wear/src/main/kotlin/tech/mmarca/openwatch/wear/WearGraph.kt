@@ -173,7 +173,14 @@ internal class WearGraph(private val app: Application) {
     private val skinHolds = SkinHoldWindows()
 
     val skinTemperature: SkinTemperatureRecorder by lazy {
-        SkinTemperatureRecorder(store, skinSource, debug, nightOnly = !skinAllDay, holds = skinHolds)
+        SkinTemperatureRecorder(
+            store,
+            skinSource,
+            debug,
+            nightOnly = !skinAllDay,
+            holds = skinHolds,
+            holdLastMillis = if (skinAllDay) SensorSkinTemperatureSource.HOLD_LAST_MILLIS else 0L,
+        )
     }
 
     /** Pixel's raw skin sensor records all day on the wrist; the Samsung tracker only in a sleep hold. */
