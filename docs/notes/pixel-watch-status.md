@@ -217,9 +217,9 @@ see the emulator design gate in the 2026-11-26 Lobe AI journal entry). **Current
    not for upstream: the debug Health Services probe (vendor library, even debug-only), these
    notes. Sort into small PRs against `Hale-MTU/OpenWatch`, each re-checked against `AGENTS.md`.
    Split decided 2026-11-27: PR 2 install script — **merged as #96 (2026-11-28)**; PR 3 Pixel raw skin temperature +
-   skin_sensor token + phone toggle (after tonight's on-wrist check); PR 4 all-day skin, "now" card,
+   skin_sensor token + phone toggle — **merged as #98 (2026-11-28)**, with the sleep clip **#99**; PR 4 all-day skin, "now" card,
    variation tile/complication + caption wrap — the variation now comes from the phone (`PUT_DAY`),
-   no `health-calculations` change (Matt, 2026-11-28); waits for #98. Not upstream: settings GC fix
+   no `health-calculations` change (Matt, 2026-11-28); **unblocked** (#98 merged), next up. Not upstream: settings GC fix
    (upstream #83), the Health Services probe, the jank script (for now).
 
 1. ~~Finish M1~~ — done 2026-11-27 night (phone skin switch verified). Strava/Zepp: Strava only reads workouts from Health Connect, so nothing
@@ -338,6 +338,15 @@ Google Health. The existing Samsung paths for them stay untouched.
   permission ≠ network permission, but check what a dependency drags in).
 
 ## Session journal (newest first)
+
+### 2026-11-28 (night) — Claude Code (session: #98/#99 merged)
+- **#98 and #99 merged** upstream (20:17/20:18 UTC; `e10e328`, `bfff993`). #98 went in exactly as
+  pushed (`ebb1fa2`); #99 unchanged apart from upstream's own entry-import change.
+- Fork merged `upstream/main` (`0ea860a`): conflicts only where the fork's all-day skin (PR 4
+  material) extends the night-only code; fork side kept everywhere, resulting tree identical to
+  the previous tip, so the earlier green gates stand.
+- Next: tonight's night check as planned, then PR 4 (all-day skin, "now" card, phone-computed
+  variation tile/complication, caption wrap) against the new upstream/main.
 
 ### 2026-11-28 — Claude Code (session: advocacy, no code)
 - Helped Matt write a Reddit post on the Workspace lockout plus the sensor lockdown; he posted it
