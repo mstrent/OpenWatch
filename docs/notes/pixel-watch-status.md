@@ -345,6 +345,23 @@ Google Health. The existing Samsung paths for them stay untouched.
 - Issue Tracker survey (signed in via Chrome) recorded in the sensor map under "What is closed
   to ordinary apps": open requests, three closed Infeasible, and GSR access withdrawn in Wear OS 6.
 
+### 2026-11-28 (late morning) — Claude Code (session: skin hold + sleep clipping)
+- **Watch fix, part of PR 3** (`f9a926d`): `SkinMinuteBuffer(holdLastMillis)` — for the on-change
+  Pixel sensor, silent minutes repeat the last point for up to 90 min
+  (`SensorSkinTemperatureSource.HOLD_LAST_MILLIS`); the value is forgotten when recording stops
+  (off the wrist). Samsung's tracker unchanged. Test-first, 4 new buffer tests.
+- **Phone fix, its own upstream PR**: branch `upstream/skin-night-clip-to-sleep` (`7164ce1`, cut
+  from `upstream/main`, cherry-picked here as `662f691`). `WearOsSkinTemperatureImport.clipToSleep`
+  cuts each night's skin runs to the Health Connect sleep sessions (any app) overlapping them;
+  with none, or without READ_SLEEP, the runs stand as before. The cursor still moves past the
+  awake part. `docs/app/permissions.md` prose updated (the generated table and its string left
+  alone: changing the string would stale 255 translations). Upstream `verifyCi` green in the
+  worktree; fork `verifyCi verifyWearCi`, translations, wiki green.
+- Installed 09:24: debug watch build (still debuggable) and phone build.
+- **Tonight:** check that a whole night is one skin run (`skin_cursor`, `skin_medians` minutes ≈
+  the minutes asleep) and the phone log line `skin: ...`. No Health Connect skin record until
+  the baseline has 3 nights. Then open PR 3 (Pixel skin) and the clipping PR.
+
 ### 2026-11-28 (morning) — Claude Code (session: the night's report, M3)
 - `wear-debug-report.py` + the watch's `metrics.db` over the night (bedtime 22:00–07:55, synced
   hold all night, no wake lock). Details in the sensor map, "a night of wear".
