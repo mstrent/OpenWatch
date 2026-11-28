@@ -218,8 +218,8 @@ see the emulator design gate in the 2026-11-26 Lobe AI journal entry). **Current
    notes. Sort into small PRs against `Hale-MTU/OpenWatch`, each re-checked against `AGENTS.md`.
    Split decided 2026-11-27: PR 2 install script — **open as #96**; PR 3 Pixel raw skin temperature +
    skin_sensor token + phone toggle (after tonight's on-wrist check); PR 4 all-day skin, "now" card,
-   variation tile/complication + caption wrap — waits for the variation calculation to move into
-   `health-calculations` (its own PR there, via a fork of that repo). Not upstream: settings GC fix
+   variation tile/complication + caption wrap — the variation now comes from the phone (`PUT_DAY`),
+   no `health-calculations` change (Matt, 2026-11-28); waits for #98. Not upstream: settings GC fix
    (upstream #83), the Health Services probe, the jank script (for now).
 
 1. ~~Finish M1~~ — done 2026-11-27 night (phone skin switch verified). Strava/Zepp: Strava only reads workouts from Health Connect, so nothing
@@ -345,6 +345,24 @@ Google Health. The existing Samsung paths for them stay untouched.
 - Issue Tracker survey (signed in via Chrome) recorded in the sensor map under "What is closed
   to ordinary apps": open requests, three closed Infeasible, and GSR access withdrawn in Wear OS 6.
 
+### 2026-11-28 (afternoon) — Claude Code (session: variation from the phone; #80)
+- **Decision (Matt): leave `health-calculations` alone; leverage upstream's own logic.** The
+  "move SkinVariation into health-calculations" plan is dropped. Instead (`952bd70`) the phone
+  sends each morning's skin variation in `PUT_DAY` (two optional trailing fields:
+  `skinDelta100` = night median − `WearOsSkinTemperatureImport.baseline`, `skinNightsNeeded`),
+  from the night medians it already keeps (no new Health Connect permission). The watch's
+  tile/complication show those; the watch's own baseline math and the month-long night retention
+  are gone. Old phone lines read as "not known". Tile refresh requested on a day with skin.
+  Gates green; both builds installed. PR 4 is now: this + all-day series + Now card + tile/
+  complication + caption wrap, after #98.
+- **Upstream #80** (draft, another contributor, Galaxy Watch7): late Samsung heart rate fills
+  sleep minutes, rows for minutes without accelerometer, SleepHold starts on a pulse under the
+  wearer's level. **No file overlap** with #96/#98/#99 or the fork. Related: it makes holds start
+  on real sleep without bedtime mode (complements #99, which still needed for bedtime-started
+  holds); its "hub delivers no accelerometer with the screen off" matches our Pixel night
+  (14 % empty minutes, but rows exist there). PR 4 caveat: a hold whose start is re-judged late
+  would route early sleep skin minutes to the day series under our SkinHoldWindows.
+
 ### 2026-11-28 (late midday) — Claude Code (session: PRs #98, #99)
 - **Opened [#98](https://github.com/Hale-MTU/OpenWatch/pull/98)** "Watch: skin temperature at night
   from the Pixel Watch's own sensor" (branch `upstream/pixel-skin-temperature`, one commit
@@ -363,7 +381,7 @@ Google Health. The existing Samsung paths for them stay untouched.
   session counts by design (Samsung users' vendor-owned nights). Fork: `a20c55f`.
 - Watch hold verified live on the wrist (09:37–09:45, one row a minute, no gaps).
 - Force-push to fork branches is blocked by the auto-mode classifier; add commits instead.
-- Still open: PR 4 (needs SkinVariation in `health-calculations`), #96 awaiting re-review.
+- Still open: PR 4 (variation now from the phone, see the next entry), #96 awaiting re-review.
   Tonight: night report on the fork build. Watch: debuggable build.
 
 ### 2026-11-28 (midday) — Claude Code (session: #96 review)
