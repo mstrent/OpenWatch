@@ -345,6 +345,22 @@ Google Health. The existing Samsung paths for them stay untouched.
 - Issue Tracker survey (signed in via Chrome) recorded in the sensor map under "What is closed
   to ordinary apps": open requests, three closed Infeasible, and GSR access withdrawn in Wear OS 6.
 
+### 2026-11-28 (evening) — Claude Code (session: #98/#99 reviews)
+- Maintainer reviewed #98 (8 inline + docs) and #99 (7 inline). Verified each; replied in every
+  thread. **#98 point 1 checked on the watch:** with READ_SKIN_TEMPERATURE revoked
+  (`granted=false`) the app still lists the skin sensor, so the switch does not vanish there.
+- **#98 fixes `ebb1fa2`:** held minutes written as time passes (tick each minute; a silence past
+  90 min is now filled up to the limit), limit from the last real reading, a no-row point ends the
+  hold, standing value at registration restamped (unless older than the limit), one buffer per
+  recording, PRIVACY.md + permissions.md for Pixel (two catalog strings changed, their 15
+  translations dropped until the next translation pass), KDoc, "a reading a minute".
+- **#99 fixes `721e371`:** night judged over noon-to-noon (`asleepRuns`: cut / wait / stand),
+  cut runs < 30 min dropped (no re-split: one watch run one record), record id on the unclipped
+  start (`Run.key`), background-blind sync and failed reads leave skin for later, awake stages
+  removed (`asleepSpans`). Baseline-offset question left to the maintainer (reset vs roll out).
+- Fork: merged `upstream/main` (`526a435`, same #86 conflicts + `--probe`), picked both fixes
+  (`b5a6b4a`, `11a0272`). All gates green. Both builds installed for tonight.
+
 ### 2026-11-28 (afternoon, 2) — Claude Code
 - **#96 merged upstream** (2026-11-28 18:11 UTC), with the review fixes (`9e7298a`). First
   upstream PR in. #98 and #99 open, awaiting review; heads `d921b34` and `0c64c94`.
