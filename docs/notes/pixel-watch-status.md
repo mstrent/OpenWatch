@@ -345,6 +345,18 @@ Google Health. The existing Samsung paths for them stay untouched.
 - Issue Tracker survey (signed in via Chrome) recorded in the sensor map under "What is closed
   to ordinary apps": open requests, three closed Infeasible, and GSR access withdrawn in Wear OS 6.
 
+### 2026-11-28 (midday) — Claude Code (session: #96 review)
+- Upstream maintainer reviewed #96 (COMMENTED). Verified each point; all three main ones were
+  right. **The install starts the app (WearBootReceiver on package-replaced), and the process
+  survived the compile**, so the first launch ran JIT code (we can't vouch for how the original
+  scroll was measured; said so on the PR). Fixed in `9e7298a` on the PR branch: force-stop after a
+  successful compile (verified: logcat shows the install-time process killed and a fresh one at
+  launch), here-strings for the three remaining `echo | grep -q` checks, release-package
+  short-form service match, profile-broadcast result check, dropped `sleep 1`, the hint names the
+  fast build, docs list the new permissions. Not added: a skip-compile flag. Replied on the PR;
+  cherry-picked into the fork as `60354b1`.
+- Watch is back on the debuggable build for tonight's check.
+
 ### 2026-11-28 (late morning) — Claude Code (session: skin hold + sleep clipping)
 - **Watch fix, part of PR 3** (`f9a926d`): `SkinMinuteBuffer(holdLastMillis)` — for the on-change
   Pixel sensor, silent minutes repeat the last point for up to 90 min
