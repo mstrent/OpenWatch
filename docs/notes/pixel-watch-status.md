@@ -349,7 +349,7 @@ Google Health. The existing Samsung paths for them stay untouched.
   starts a metric's week at its first day with data, so a new or occasional metric draws 1-6 fat
   bars. Now every slot has a faint track and the row always shows the week; 16 dp under it so the
   outer weekday letters clear the round edge. Fork `83ec65a` + padding; upstream branch
-  `upstream/week-chart-seven-days` (pushed to the fork, gates green, PR not yet opened). Before/after
+  `upstream/week-chart-seven-days` opened as [#102](https://github.com/Hale-MTU/OpenWatch/pull/102). Before/after
   shots on the upstream Floors page, built from upstream main vs the branch: `reports/floors-*.png`.
 - Next: tonight's night check as planned, then PR 4 (all-day skin, "now" card, phone-computed
   variation tile/complication, caption wrap) against the new upstream/main.
