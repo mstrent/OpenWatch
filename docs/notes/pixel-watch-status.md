@@ -354,7 +354,9 @@ Google Health. The existing Samsung paths for them stay untouched.
   mid-cycle or with no member); the skin recorder ticks there too. No extra wake-up. Tests:
   `SkinTemperatureWakeTest` (Robolectric, fails 0/10 without), on upstream also a listener test in
   its `SensorWakeSyncTest`. Upstream branch `upstream/skin-tick-at-wake` (upstream since moved
-  `SpotSource` to `sources/` and gave `SensorWakeSync` a `SensorPort`; adapted).
+  `SpotSource` to `sources/` and gave `SensorWakeSync` a `SensorPort`; adapted) — opened as
+  [#109](https://github.com/Hale-MTU/OpenWatch/pull/109), promising a follow-up with tonight's night.
+- Matt travels 2026-11-30: the night check may slip; when it happens, post the result on #109.
 - Installed on the watch; not yet seen on the wrist (it went on the charger at ~08:12).
 - **Tonight:** expect one phone record per night, and on the watch held minutes written within a
   minute of their time all night.
