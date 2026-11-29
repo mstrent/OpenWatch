@@ -68,6 +68,10 @@ class SensorWakeSync(context: Context, private val debug: DebugProtocol) {
         wakeListeners -= listener
     }
 
+    /** How many listeners [onEachWake] holds: a stopped recorder leaves none behind. */
+    internal val wakeListenerCount: Int
+        get() = wakeListeners.size
+
     fun leave(member: SensorEventListener) = synchronized(lock) {
         members -= member
         if (pending.remove(member) && pending.isEmpty()) handler.post { finish(timedOut = false) }
