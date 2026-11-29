@@ -339,6 +339,26 @@ Google Health. The existing Samsung paths for them stay untouched.
 
 ## Session journal (newest first)
 
+### 2026-11-29 (morning) — Claude Code (session: night check, skin tick fix)
+- **Night 11-28 on the watch:** one unbroken `sk` run, 22:01-07:37, 577 min; the day series hands
+  over at 22:00 and 07:38. Hold from the 22:00 bedtime schedule again.
+- **Phone:** `skin_medians` night 2026-11-28 = 34.967 °C over **244 min**, `skin_cursor` 03:55. The
+  clip to sleep worked (the cut starts ~23:50, not 22:00) and the tile gets `PUT_DAY ... - 2`
+  (2 nights to a baseline), but the night was imported **in two**: 22:01-03:55 now, the rest later
+  as a second record (median merged by `remember`, so the baseline is fine).
+- **Cause:** the #98 review's one-minute tick is a `Handler` delay, which counts only awake time;
+  in doze (~33 ms awake per 40 s) it never fires. Held minutes were written in blocks when the
+  next point came (03:22-03:55 at 03:56, 03:56-04:33 at 04:34; from row `seq` against hr rows). A
+  phone sync before 04:34 saw the run end at 03:55, older than `SETTLE`.
+- **Fix `5d02bb8`:** `SensorWakeSync.onEachWake` listeners, run at every heart rate wake-up (even
+  mid-cycle or with no member); the skin recorder ticks there too. No extra wake-up. Tests:
+  `SkinTemperatureWakeTest` (Robolectric, fails 0/10 without), on upstream also a listener test in
+  its `SensorWakeSyncTest`. Upstream branch `upstream/skin-tick-at-wake` (upstream since moved
+  `SpotSource` to `sources/` and gave `SensorWakeSync` a `SensorPort`; adapted).
+- Installed on the watch; not yet seen on the wrist (it went on the charger at ~08:12).
+- **Tonight:** expect one phone record per night, and on the watch held minutes written within a
+  minute of their time all night.
+
 ### 2026-11-28 (night) — Claude Code (session: #98/#99 merged)
 - **#98 and #99 merged** upstream (20:17/20:18 UTC; `e10e328`, `bfff993`). #98 went in exactly as
   pushed (`ebb1fa2`); #99 unchanged apart from upstream's own entry-import change.
