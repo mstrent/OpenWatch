@@ -345,6 +345,12 @@ Google Health. The existing Samsung paths for them stay untouched.
 - Fork merged `upstream/main` (`0ea860a`): conflicts only where the fork's all-day skin (PR 4
   material) extends the night-only code; fork side kept everywhere, resulting tree identical to
   the previous tip, so the earlier green gates stand.
+- **Week chart always seven days** (Matt: a one-bar week on a new metric read as nothing). Upstream
+  starts a metric's week at its first day with data, so a new or occasional metric draws 1-6 fat
+  bars. Now every slot has a faint track and the row always shows the week; 16 dp under it so the
+  outer weekday letters clear the round edge. Fork `83ec65a` + padding; upstream branch
+  `upstream/week-chart-seven-days` (pushed to the fork, gates green, PR not yet opened). Before/after
+  shots on the upstream Floors page, built from upstream main vs the branch: `reports/floors-*.png`.
 - Next: tonight's night check as planned, then PR 4 (all-day skin, "now" card, phone-computed
   variation tile/complication, caption wrap) against the new upstream/main.
 
