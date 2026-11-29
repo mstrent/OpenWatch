@@ -194,6 +194,7 @@ internal class WearGraph(private val app: Application) {
             nightOnly = !skinAllDay,
             holds = skinHolds,
             holdLastMillis = if (skinAllDay) SensorSkinTemperatureSource.HOLD_LAST_MILLIS else 0L,
+            wakeSync = wakeSync,
         )
     }
 

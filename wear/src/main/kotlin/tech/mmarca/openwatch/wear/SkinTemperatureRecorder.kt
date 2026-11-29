@@ -29,6 +29,8 @@ internal class SkinTemperatureRecorder(
     private val holds: SkinHoldWindows = SkinHoldWindows(),
     /** Above zero for an on-change source: how long its silence repeats the last value ([SkinMinuteBuffer]). */
     private val holdLastMillis: Long = 0L,
+    /** The heart rate's wake-ups, at which the held minutes are written while the watch sleeps. */
+    private val wakeSync: SensorWakeSync? = null,
 ) : Recorder {
 
     private var thread: HandlerThread? = null
@@ -59,7 +61,10 @@ internal class SkinTemperatureRecorder(
         }
         thread = worker
         session = next
-        if (holdLastMillis > 0L) next.handler.postDelayed(next.tick, TICK_MILLIS)
+        if (holdLastMillis > 0L) {
+            next.handler.postDelayed(next.tick, TICK_MILLIS)
+            wakeSync?.onEachWake(next.onWake)
+        }
         Log.i(TAG, "Skin temperature on")
     }
 
@@ -67,6 +72,7 @@ internal class SkinTemperatureRecorder(
         val worker = thread ?: return
         val ending = session
         source.stop()
+        ending?.let { wakeSync?.removeWakeListener(it.onWake) }
         // The open minute is written before the thread ends: quitSafely runs what is posted first.
         ending?.handler?.let { handler ->
             handler.removeCallbacks(ending.tick)
@@ -81,13 +87,19 @@ internal class SkinTemperatureRecorder(
     /** One recording's sink, on its own worker thread. */
     private inner class Session(val handler: Handler, val buffer: SkinMinuteBuffer) : SpotSource.Sink<SkinReading> {
 
-        /** Writes the held minutes as time passes; runs at the next wake-up when the watch sleeps. */
+        /** Writes the held minutes as time passes, while the watch is awake. */
         val tick: Runnable = object : Runnable {
             override fun run() {
                 write(buffer.tick(System.currentTimeMillis()))
                 handler.postDelayed(this, TICK_MILLIS)
             }
         }
+
+        /**
+         * The same at each heart rate wake-up: in doze the [tick]'s delay counts only the awake
+         * milliseconds and stalls, and a phone syncing in a long silence would see the night end.
+         */
+        val onWake = Runnable { handler.post { write(buffer.tick(System.currentTimeMillis())) } }
 
         override fun onError() {
             debug.event("Skin", "tracker_error")
