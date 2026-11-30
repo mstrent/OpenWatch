@@ -339,6 +339,39 @@ Google Health. The existing Samsung paths for them stay untouched.
 
 ## Session journal (newest first)
 
+### 2026-11-30 (04:55, early wake for travel) — Claude Code (session: #109 night check, watch + phone)
+- Watch at `10.0.0.33:40471` (new address). Build is the #109 one (installed 11-29 12:14).
+- **Night 11-29 on the watch:** one unbroken `sk` run 22:01-04:45 (405 min, no gap); the day
+  series (`skd`) hands over at 22:00 and 04:46. Matt woke ~04:45 (HR up, bedtime mode off).
+  `hr` and `sm` both complete all night (no gap > 5 min).
+- **Write lag of held minutes** (each `sk` row's `seq` against the next `hr` row's time): median
+  1.3 min, p95 1.7, max 1.8, all night. Same measure for night 11-28 (before #109): median 4.8,
+  p95 26.4, max 38.8 (the 03:56 block). **#109 verified on the watch.**
+- Phone (04:57, `10.0.0.54:40487`; cursors now in `openwatch.db` table `device_state`, not the
+  old prefs): `skin_medians` night 2026-11-28 is now **452 min**, median 34.264 °C (the two halves
+  merged); `skin_cursor` 11-29 07:37, so night 11-29 is **not imported yet**: its run ended 04:45
+  and `SETTLE` is 30 min, so the first sync after 05:15 should bring it in as one record.
+  `sleep_cursor` 11-30 04:28. Check again after 05:15.
+- Forced sync at 05:16 (`cmd jobscheduler run -f -n androidx.work.systemjobscheduler
+  tech.mmarca.openwatch.debug 36`; WorkManager job 36 = `WatchAutoSyncWorker`): `sleep_cursor`
+  moved to 05:05, **skin still not imported** (cursor 11-29 07:37, no 11-29 median). Not the
+  background gate (`READ_HEALTH_DATA_IN_BACKGROUND` granted). Hypothesis: `asleepRuns` is waiting
+  because no sleep session for the 11-29 night was readable yet (a sessionless night waits until
+  noon 11-30, then stands). `OpenWatchWearOs` logged nothing (DeviceLog off). **Next:** after noon
+  11-30, read `skin_medians` again: expect one 11-29 entry (minutes ≈ the asleep part of
+  22:01-04:45) and one record; if it only stands at noon, find out why the night's sleep session
+  was not there by 05:16.
+- **Resolved at 05:23** (Matt forced a sync from the app): `OpenWatchWearOs` logged
+  `sleep: 1 night(s) and 0 nap(s) written from 683 minutes`, then `skin: 0 run(s) written,
+  1 night(s) without a baseline yet`. `skin_cursor` 11-30 04:45; `skin_medians` gained **one**
+  entry `34.01@2026-11-29/363` (363 = the asleep part of the 405-min run, per `clipToSleep`).
+  Night imported whole in one pass. Consistent with the hypothesis: skin waited for the night's
+  sleep session, which this sync wrote. Not yet written to Health Connect: only 2 other nights
+  (11-27, 11-28) < `MIN_BASELINE_NIGHTS` 3, so night 11-30 is the first written. **#109 verified
+  on watch and phone** (PR already merged 11-29 20:29 UTC; no follow-up comment posted).
+- Analysis script: compare `sk` `seq` with the surrounding `hr` rows (`hr` is written as it
+  arrives, so its time dates each write).
+
 ### 2026-11-29 (morning) — Claude Code (session: night check, skin tick fix)
 - **Night 11-28 on the watch:** one unbroken `sk` run, 22:01-07:37, 577 min; the day series hands
   over at 22:00 and 07:38. Hold from the 22:00 bedtime schedule again.
