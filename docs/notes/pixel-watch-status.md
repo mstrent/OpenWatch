@@ -339,6 +339,18 @@ Google Health. The existing Samsung paths for them stay untouched.
 
 ## Session journal (newest first)
 
+### 2026-12-05 — Claude Code (session: advocacy, no code)
+- Google Health Community thread 479475263 (Matt's "Third-party apps can't read Pixel Watch
+  health sensors" post): a Community Specialist asked which data types are needed, and for HRV,
+  SpO2 and respiratory rate whether derived values would do, before attaching the case to
+  existing Issue Tracker requests.
+- Matt replied with these priorities: raw PPG first; RR intervals second (a derived value helps,
+  but raw is much better); SpO2 and respiratory rate derived is enough; EDA and ECG last (OpenWatch
+  doesn't use them). He also asked for access by a user-granted runtime permission, like skin
+  temperature, with no Google Health account required.
+- The forum's content filter rejects a bare 9-digit number such as an issue id (it looks like
+  personal info). Write issue ids as full links.
+
 ### 2026-11-30 (04:55, early wake for travel) — Claude Code (session: #109 night check, watch + phone)
 - Watch at `10.0.0.33:40471` (new address). Build is the #109 one (installed 11-29 12:14).
 - **Night 11-29 on the watch:** one unbroken `sk` run 22:01-04:45 (405 min, no gap); the day
