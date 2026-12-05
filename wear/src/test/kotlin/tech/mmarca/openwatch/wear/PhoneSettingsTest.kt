@@ -47,8 +47,8 @@ class PhoneSettingsTest {
         refusedNote = R.string.settings_units,
     )
 
-    private fun described(skin: Boolean = true, spo2: Boolean = true, sources: SourceChoices? = choices) =
-        PhoneSettings.describe(context, preferences, abilities, sources, skinAvailable = skin, spo2Available = spo2)
+    private fun described(skin: Boolean = true, spo2: Boolean = true, sources: SourceChoices? = choices, skinAllDay: Boolean = false) =
+        PhoneSettings.describe(context, preferences, abilities, sources, skinAvailable = skin, spo2Available = spo2, skinAllDay = skinAllDay)
 
     private fun valuesOf(control: Control): List<String> = when (control) {
         is Control.Switch -> listOf(control.on, control.off)
@@ -93,5 +93,14 @@ class PhoneSettingsTest {
         assertFalse(Preferences.HEART_RATE_SOURCE in keys)
         assertFalse(Preferences.HRV_SOURCE in keys)
         assertTrue(Preferences.HEART_RATE_DAY in keys)
+    }
+
+    @Test
+    fun `an all-day skin source says so on the phone, another says at night`() {
+        val allDay = described(skinAllDay = true).single { it.key == Preferences.SKIN_TEMPERATURE }
+        assertEquals(context.getString(R.string.phone_settings_skin_all_day), allDay.title)
+        assertEquals(context.getString(R.string.phone_settings_skin_all_day_explained), allDay.info)
+        val night = described().single { it.key == Preferences.SKIN_TEMPERATURE }
+        assertEquals(context.getString(R.string.phone_settings_skin), night.title)
     }
 }
