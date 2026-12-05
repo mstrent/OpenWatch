@@ -197,7 +197,7 @@ private fun TransformingLazyColumnScope.recordingSettingsItems(
     state.refusedNote?.let { note -> item { Line(stringResource(note), MaterialTheme.colorScheme.error) } }
     if (state.skin) {
         val skin = settings.skinTemperature
-        setting(spec, if (skin) R.string.settings_skin_temperature_on else R.string.settings_skin_temperature_off, R.string.settings_skin_explained) {
+        setting(spec, if (skin) R.string.settings_skin_temperature_on else R.string.settings_skin_temperature_off, skinExplanation(state.skinAllDay)) {
             actions.onSkinTemperature(!skin)
         }
     }
@@ -236,6 +236,11 @@ private fun TransformingLazyColumnScope.section(spec: TransformationSpec, @Strin
         ) { Text(stringResource(title), style = MaterialTheme.typography.titleSmall) }
     }
 }
+
+/** A skin sensor of the watch itself (the Pixel Watch's) records all day on the wrist; a platform's tracker only while you sleep. */
+@StringRes
+internal fun skinExplanation(allDay: Boolean): Int =
+    if (allDay) R.string.settings_skin_explained_all_day else R.string.settings_skin_explained
 
 /** One setting: a button that shows how it stands and switches it, and a line on what it does. */
 private fun TransformingLazyColumnScope.setting(spec: TransformationSpec, @StringRes label: Int, @StringRes explained: Int, onClick: () -> Unit) {

@@ -60,10 +60,13 @@ internal object PhoneSettings {
                     ?.let { add(it.copy(info = text(R.string.settings_hrv_source_explained) + "\n\n" + note)) }
             }
             if (skinAvailable) {
+                // A sensor of the watch itself records all day on the wrist; a platform's tracker only asleep.
+                val allDay = abilities.skinSensor
                 add(
                     setting(
-                        recording, Preferences.SKIN_TEMPERATURE, R.string.phone_settings_skin, onOff,
-                        info = text(R.string.phone_settings_skin_explained),
+                        recording, Preferences.SKIN_TEMPERATURE,
+                        if (allDay) R.string.phone_settings_skin_all_day else R.string.phone_settings_skin, onOff,
+                        info = text(if (allDay) R.string.phone_settings_skin_all_day_explained else R.string.phone_settings_skin_explained),
                         note = grantNote(Preferences.SKIN_TEMPERATURE, Preferences.SKIN_GRANTED),
                     ),
                 )

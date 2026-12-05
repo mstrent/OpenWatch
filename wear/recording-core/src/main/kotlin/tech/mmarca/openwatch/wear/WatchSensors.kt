@@ -28,6 +28,8 @@ data class WatchSensors(
     val ecg: Boolean = false,
     /** The Samsung Health Platform lists its body composition tracker (code 5): two fingers on the buttons. */
     val bodyComposition: Boolean = false,
+    /** Pixel's raw skin sensor (`com.google.sensor.skin_temperature`): skin temperature all day, so a "now". */
+    val skinSensor: Boolean = false,
 ) {
     /** The spot measurements a wearer can start on this watch. */
     val spotKinds: Set<SpotKind>
@@ -44,7 +46,7 @@ data class WatchSensors(
         /** A watch with every sensor, for a test or a preview. */
         val ALL = WatchSensors(
             heartRate = true, heartBeat = true, rawPpg = true, stepCounter = true, barometer = true, gps = true,
-            spo2 = true, ecg = true, bodyComposition = true,
+            spo2 = true, ecg = true, bodyComposition = true, skinSensor = true,
         )
 
         /** A watch with none. */

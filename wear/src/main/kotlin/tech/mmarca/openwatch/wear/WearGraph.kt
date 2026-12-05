@@ -187,7 +187,10 @@ internal class WearGraph(private val app: Application) {
             isHeartRateRecording = { heartRate.isDense },
             stepsInMinute = ::stepsInMinute,
             // The heart rate runs at full rate while sleep is held; the plan reads it.
-            onSleepHoldChange = { tellHost { replan() } },
+            onSleepHoldChange = { holding ->
+                skinHolds.onHoldChange(holding, System.currentTimeMillis())
+                tellHost { replan() }
+            },
             wakeSync = wakeSync,
             // A synced hold rests on the heart rate's batches waking the watch: only a waking sensor's do.
             syncedHold = { heartRate.isDense && batching.heartRate?.wakeUp == true && WearSettings.syncedSleepHold(app) },
@@ -214,10 +217,25 @@ internal class WearGraph(private val app: Application) {
         )
     }
 
+    /** When sleep was held, for the skin recorder to route each minute by its own time. */
+    private val skinHolds = SkinHoldWindows()
+
     val skinTemperature: SkinTemperatureRecorder by lazy {
-        // A source that reports only a change says how long its last reading stands.
-        SkinTemperatureRecorder(store, vendor.skin?.source ?: SpotSource.absent(), debug, holdLastMillis = vendor.skin?.holdLastMillis ?: 0L, wakeSync = wakeSync)
+        // A source that reports only a change says how long its last reading stands. A sensor of the
+        // watch itself records all day on the wrist; a platform's tracker only while sleep is held.
+        SkinTemperatureRecorder(
+            store,
+            vendor.skin?.source ?: SpotSource.absent(),
+            debug,
+            nightOnly = !skinAllDay,
+            holds = skinHolds,
+            holdLastMillis = vendor.skin?.holdLastMillis ?: 0L,
+            wakeSync = wakeSync,
+        )
     }
+
+    /** A skin sensor of the watch itself (the Pixel's) records all day on the wrist; a platform's tracker only in a sleep hold. */
+    val skinAllDay: Boolean get() = vendor.skin?.isWatchSensor == true
 
     val spo2: Spo2Recorder by lazy {
         Spo2Recorder(app, store, vendor.nightSpo2 ?: SpotSource.absent(), debug, isHolding = { linkState.state.value.sleepHoldActive }, claim = spo2Claim)
@@ -273,6 +291,7 @@ internal class WearGraph(private val app: Application) {
             barometer = AscentRecorder.hasBarometer(app),
             gps = app.packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS),
             spo2 = vendor.spotSpo2?.isAvailable == true,
+            skinSensor = skinAllDay,
         )
     }
 
@@ -383,7 +402,14 @@ internal class WearGraph(private val app: Application) {
             heldPreferences = { WearPreferenceCodec.encode(WearSettings.read(app), abilities()) },
             setPreference = ::applyPhonePreference,
             workouts = ::workoutsPulled,
-            putDay = { day -> phoneDays.put(day) },
+            putDay = { day ->
+                phoneDays.put(day).also {
+                    // The skin variation comes with the day: its tile shows it now, not at its next refresh.
+                    if (day.skinDelta100 != null || day.skinNightsNeeded != null) {
+                        TileService.getUpdater(app).requestUpdate(SkinTemperatureTileService::class.java)
+                    }
+                }
+            },
             notifications = phoneNotifications,
             workoutControl = remoteWorkout::control,
             hasGps = { sensors.gps },

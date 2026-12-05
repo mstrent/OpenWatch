@@ -16,8 +16,9 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * the Samsung Health Platform's tracker elsewhere ([WearGraph] chooses).
  * A watch with neither has no skin temperature.
  *
- * Runs only while sleep is held and the wearer switched it on
- * ([WearSettings.skinTemperature]). In the bench test on a Galaxy Watch7 the
+ * Runs while the wearer switched it on ([WearSettings.skinTemperature]):
+ * the Samsung tracker only while sleep is held, the Pixel sensor all day on
+ * the wrist. In the bench test on a Galaxy Watch7 the
  * tracker delivered nothing; the debug protocol counts what arrives
  * (`samsung.points.SKIN_TEMPERATURE_CONTINUOUS`, `skin.*`).
  */
@@ -25,6 +26,10 @@ internal class SkinTemperatureRecorder(
     private val store: MetricStore,
     private val source: SpotSource<SkinReading>,
     private val debug: DebugProtocol,
+    /** A source that records only in a sleep hold (Samsung's): every minute is a night's. */
+    private val nightOnly: Boolean = true,
+    /** When sleep was held, so each minute goes to the series of its own time ([metricFor]). */
+    private val holds: SkinHoldWindows = SkinHoldWindows(),
     /** Above zero for an on-change source: how long its silence repeats the last value ([SkinMinuteBuffer]). */
     private val holdLastMillis: Long = 0L,
     /** The heart rate's wake-ups, at which the held minutes are written while the watch sleeps. */
@@ -125,12 +130,15 @@ internal class SkinTemperatureRecorder(
         }
     }
 
-    /** Each closed minute once. */
+    /** Each closed minute once, into the series its own time belongs to. */
     private fun write(rows: List<WearLinkProtocol.SkinMinute>) {
         if (rows.isEmpty()) return
         debug.count("skin.rows", rows.size.toLong())
-        store.putAll(WearMetrics.SKIN_TEMPERATURE, rows)
-        store.prune(WearMetrics.SKIN_TEMPERATURE, now())
+        val now = now()
+        for ((metric, inMetric) in rows.groupBy { metricFor(it.epochMillis, nightOnly, holds) }) {
+            store.putAll(metric, inMetric)
+            store.prune(metric, now)
+        }
     }
 
     companion object {
@@ -150,6 +158,15 @@ internal class SkinTemperatureRecorder(
          * it inside the protocol's bounds whatever a future reader assumes.
          */
         internal const val PLACEHOLDER_AMBIENT100 = 2300
+
+        /**
+         * Where the minute starting at [minuteStart] goes: the synced night series when a sleep
+         * hold covered it, or always for a [nightOnly] source; the watch-only day series otherwise.
+         * By the minute's own time, not the batch's: points wait in the sensor's FIFO and a batch
+         * can land after the hold started or ended.
+         */
+        internal fun metricFor(minuteStart: Long, nightOnly: Boolean, holds: SkinHoldWindows) =
+            if (nightOnly || holds.isHeld(minuteStart)) WearMetrics.SKIN_TEMPERATURE else WearMetrics.SKIN_TEMPERATURE_DAY
 
         /** The minutes the good points fall in, each the mean of its points. Pure. */
         internal fun minutes(points: List<SkinReading>): List<WearLinkProtocol.SkinMinute> =
@@ -254,5 +271,36 @@ internal class SkinMinuteBuffer(private val holdLastMillis: Long = 0L) {
 
     private companion object {
         const val MINUTE_MILLIS = 60_000L
+    }
+}
+
+/**
+ * When sleep was held: the starts and ends the sleep recorder reports, the newest [KEEP] kept.
+ * Thread-safe: the sleep recorder's thread writes, the skin recorder's reads.
+ */
+internal class SkinHoldWindows {
+
+    /** Start and end (Long.MAX_VALUE while open) of each hold, oldest first. */
+    private val windows = ArrayDeque<LongArray>()
+
+    @Synchronized
+    fun onHoldChange(holding: Boolean, atMillis: Long) {
+        val open = windows.lastOrNull()?.takeIf { it[1] == Long.MAX_VALUE }
+        if (holding) {
+            if (open != null) return
+            windows.addLast(longArrayOf(atMillis, Long.MAX_VALUE))
+            while (windows.size > KEEP) windows.removeFirst()
+        } else {
+            open?.set(1, atMillis)
+        }
+    }
+
+    /** Whether a hold covered [epochMillis]. */
+    @Synchronized
+    fun isHeld(epochMillis: Long): Boolean = windows.any { epochMillis >= it[0] && epochMillis < it[1] }
+
+    private companion object {
+        /** More holds than two days bring, the longest a minute waits in a FIFO or a buffer. */
+        const val KEEP = 16
     }
 }
