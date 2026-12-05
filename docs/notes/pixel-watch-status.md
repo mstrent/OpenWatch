@@ -365,8 +365,12 @@ Google Health. The existing Samsung paths for them stay untouched.
   `health_data_watch_skin` (core/health, generated table) changed: **PRIVACY.md and
   docs/app/permissions.md must carry the same table** (`HealthPermissionsTest`). No separate
   "all day" setting (decision left open; the skin switch itself is opt-in).
-- **Next:** install the 4b build (watch + phone) on Matt's devices, a day + night of wear, then open
-  4b with that evidence and post a tile screenshot on #130.
+- **4b build installed 14:12** on watch (`10.0.0.56`, debuggable 0.6.0-debug, grants by
+  `wear-install.sh`) and phone (Pixel 10 Pro `10.0.0.71:43227`, re-paired). **Phone: install with
+  `--user 0` only** — Matt keeps OpenWatch out of his work profile (user 10); checked
+  `installed=false` there. Watch store kept: `skd` writing (last 14:11), `sk` last 08:32.
+- **Next:** pull after tonight: `sk` unbroken; a `skin.reachBack` count / `sk` rows starting ~30 min
+  before the hold; phone one record per night; tile screenshot for #130; then open 4b.
 
 ### 2026-12-05 — Claude Code (session: advocacy, no code)
 - Google Health Community thread 479475263 (Matt's "Third-party apps can't read Pixel Watch
