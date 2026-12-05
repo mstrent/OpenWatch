@@ -217,9 +217,13 @@ see the emulator design gate in the 2026-11-26 Lobe AI journal entry). **Current
    not for upstream: the debug Health Services probe (vendor library, even debug-only), these
    notes. Sort into small PRs against `Hale-MTU/OpenWatch`, each re-checked against `AGENTS.md`.
    Split decided 2026-11-27: PR 2 install script — **merged as #96 (2026-11-28)**; PR 3 Pixel raw skin temperature +
-   skin_sensor token + phone toggle — **merged as #98 (2026-11-28)**, with the sleep clip **#99**; PR 4 all-day skin, "now" card,
-   variation tile/complication + caption wrap — the variation now comes from the phone (`PUT_DAY`),
-   no `health-calculations` change (Matt, 2026-11-28); **unblocked** (#98 merged), next up. Not upstream: settings GC fix
+   skin_sensor token + phone toggle — **merged as #98 (2026-11-28)**, with the sleep clip **#99**; PR 4 **split 2026-12-05** (Matt):
+   **4a** variation tile/complication from the phone (`PUT_DAY` skin fields) + caption wrap, any watch —
+   **opened as #130** (branch `upstream/skin-variation-tile`); **4b** all-day skin (`skd`), "now" card,
+   all-day settings wording, a ~30 min reach-back into the night series when a hold starts, upstream's
+   `docs/app/permissions.md` wording — "all day" as a property of the skin source, not "Pixel", so a
+   Samsung/other source can opt in (Matt: as generic as possible); built on 4a, opened after a night on
+   the wrist. Combined first cut kept as `upstream/skin-all-day` (`99b25ffd`, gates green). Not upstream: settings GC fix
    (upstream #83), the Health Services probe, the jank script (for now).
 
 1. ~~Finish M1~~ — done 2026-11-27 night (phone skin switch verified). Strava/Zepp: Strava only reads workouts from Health Connect, so nothing
@@ -338,6 +342,22 @@ Google Health. The existing Samsung paths for them stay untouched.
   permission ≠ network permission, but check what a dependency drags in).
 
 ## Session journal (newest first)
+
+### 2026-12-05 (afternoon) — Claude Code (session: PR 4 rebuilt on upstream, split, #130)
+- Upstream moved ~30 commits while Matt travelled (0.6.0 released 12-02, ships #98/#99/#109): vendor
+  packages (`vendor/google`, `vendor/samsung`, `SkinSource.isWatchSensor`), phone settings now
+  described by the watch (`PhoneSettings`, #125), sleep-hold rework (#80, #114, #122, #127).
+- PR 4 rebuilt from upstream/main in worktree `../OpenWatch-wt-skin` (trial merge of the fork,
+  conflicts resolved, then only PR 4 files lifted). Phone-side `skinAllDayOnWatch` dropped: the watch's
+  `PhoneSettings` description says "all day" instead. All-day keys off `isWatchSensor` in that cut.
+- Hold-start caveat: without a bedtime schedule `SleepHold` starts after 10 quiet minutes; upstream
+  loses those minutes on every watch (records only in a hold). With all-day they sit in `skd` — 4b
+  moves them back (`deleteRange` exists; phone `clipToSleep` drops any pre-sleep extra).
+- Non-Pixel all-day: Samsung raw `skin_temp` is SSENSOR (out of scope); the platform tracker is
+  `SKIN_TEMPERATURE_CONTINUOUS` and might run all day, unmeasured (GW7 bench delivered nothing).
+- **#130 opened** (4a). Gates: run `verifyWearCi` and `verifyCi` separately with
+  `-Popenwatch.testForks=2` on this 16 GB laptop; together they got OOM-killed twice.
+- The fork branch itself has **not** merged upstream yet (resolved tree was only used to lift PR 4).
 
 ### 2026-12-05 — Claude Code (session: advocacy, no code)
 - Google Health Community thread 479475263 (Matt's "Third-party apps can't read Pixel Watch
