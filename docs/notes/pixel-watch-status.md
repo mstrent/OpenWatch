@@ -358,6 +358,15 @@ Google Health. The existing Samsung paths for them stay untouched.
 - **#130 opened** (4a). Gates: run `verifyWearCi` and `verifyCi` separately with
   `-Popenwatch.testForks=2` on this 16 GB laptop; together they got OOM-killed twice.
 - The fork branch itself has **not** merged upstream yet (resolved tree was only used to lift PR 4).
+- **4b built and pushed**: branch `upstream/skin-all-day-source` (`ea845a03`, on 4a `c9aac7f5`), gates
+  green. Generic: `SkinSource.allDay` (Google sets it; Samsung could after measuring its tracker's
+  day cost); recorder owns `SkinHoldWindows`; `onHoldChange` start reaches back `REACH_BACK_MILLIS`
+  (30 min) and moves `skd` rows into `sk` on the recorder thread (`SkinTemperatureReachBackTest`).
+  `health_data_watch_skin` (core/health, generated table) changed: **PRIVACY.md and
+  docs/app/permissions.md must carry the same table** (`HealthPermissionsTest`). No separate
+  "all day" setting (decision left open; the skin switch itself is opt-in).
+- **Next:** install the 4b build (watch + phone) on Matt's devices, a day + night of wear, then open
+  4b with that evidence and post a tile screenshot on #130.
 
 ### 2026-12-05 — Claude Code (session: advocacy, no code)
 - Google Health Community thread 479475263 (Matt's "Third-party apps can't read Pixel Watch
