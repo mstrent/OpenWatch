@@ -361,8 +361,16 @@ Google Health. The existing Samsung paths for them stay untouched.
   its explanation is `skinExplanation(state.skinAllDay)`), `PhoneSettings.describe` new params,
   `Offered` fields, SpO2 string. Gates green. **openlink submodule needs its own
   `local.properties`** (copy the root one; it is ignored there).
-- **Next:** Matt adds the skin tile to the carousel; screenshot to #130 (comment needs his go);
-  then 4b PR body, opened only after his go.
+- Matt added the skin **complication** to his face ("SKIN 0.0°") and posted that screenshot to #130
+  himself (`gh` cannot attach images).
+- **Opened [#143](https://github.com/Hale-MTU/OpenWatch/pull/143)** (4b) from
+  `upstream/skin-all-day-source` `f037a0fd`.
+- The 16:58-18:27 daytime hold was a nap (Matt). The skin import counts only minutes inside a
+  Health Connect sleep session (any app); nap and night share skin night 12-05 (noon to noon).
+  The 441 min imported is about the night alone (OpenWatch's own sleep: 7:19 h), so the nap's
+  minutes probably were not counted. Check against Google Health's sessions (Health Connect UI,
+  phone must be unlocked).
+- **Next:** watch #143 for review; the nap comparison; merge upstream/main into `pixel-watch-support`.
 
 ### 2026-12-05 (afternoon) — Claude Code (session: PR 4 rebuilt on upstream, split, #130)
 - Upstream moved ~30 commits while Matt travelled (0.6.0 released 12-02, ships #98/#99/#109): vendor
