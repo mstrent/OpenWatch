@@ -2,6 +2,22 @@
 
 The implementation guide for anyone, agent or person, working in this repository.
 
+## Fork (this section exists only on the fork's `pixel-watch-support` branch)
+
+This checkout is `mstrent/OpenWatch`, branch `pixel-watch-support`: **upstream's `main` plus
+notes, nothing else.** The fork exists to carry pull requests to `Hale-MTU/OpenWatch` and the
+notes of a Pixel Watch 5 effort that several AI assistants and machines take turns at.
+
+- **Read `docs/notes/pixel-watch-status.md` before working, and update it plus push before
+  finishing a session.** It is the durable memory: goal, decisions, verified facts, next
+  actions, session journal. Sensor facts belong in `docs/research/pixel-watch-sensor-map.md`.
+- **No code on this branch.** A change is made on its own branch from `upstream/main`, named
+  `upstream/<topic>`, pushed to the fork and opened as a pull request upstream. Keep this
+  branch current by merging `upstream/main`; since only notes differ, that never conflicts.
+- Never add the notes, `CLAUDE.md` or this section to a pull request upstream.
+- The code this branch carried until 2026-12-06 (including a debug-only Health Services survey
+  probe and `scripts/wear-jank-capture.sh`) is kept in tag `archive/pixel-watch-support-2026-12-06`.
+
 ## What this is
 
 OpenWatch is the devices half of OpenVitals: the Wear OS watch app (`:wear`), the
