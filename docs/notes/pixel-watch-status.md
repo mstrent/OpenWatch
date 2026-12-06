@@ -368,9 +368,13 @@ Google Health. The existing Samsung paths for them stay untouched.
 - The 16:58-18:27 daytime hold was a nap (Matt). The skin import counts only minutes inside a
   Health Connect sleep session (any app); nap and night share skin night 12-05 (noon to noon).
   The 441 min imported is about the night alone (OpenWatch's own sleep: 7:19 h), so the nap's
-  minutes probably were not counted. Check against Google Health's sessions (Health Connect UI,
-  phone must be unlocked).
-- **Next:** watch #143 for review; the nap comparison; merge upstream/main into `pixel-watch-support`.
+  minutes were not counted. **Checked in the Health Connect UI:** no nap session from Google Health
+  ("Health") or OpenWatch on 12-05, so leaving it out was right. Last night: Health 23:14-06:44
+  (7 h 30 asleep), OpenWatch 23:27-06:45; the watch hold ran to 07:40 (phone unlocks in bed from
+  06:50). The 441 imported minutes sit inside those sessions.
+- Phone UI can be driven by `uiautomator dump` + `input tap` (helper was in the scratchpad); the
+  phone must be unlocked.
+- **Next:** watch #143 for review; merge upstream/main into `pixel-watch-support`.
 
 ### 2026-12-05 (afternoon) — Claude Code (session: PR 4 rebuilt on upstream, split, #130)
 - Upstream moved ~30 commits while Matt travelled (0.6.0 released 12-02, ships #98/#99/#109): vendor
