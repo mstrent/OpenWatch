@@ -343,6 +343,27 @@ Google Health. The existing Samsung paths for them stay untouched.
 
 ## Session journal (newest first)
 
+### 2026-12-06 — Claude Code (session: 4b night check, #130 landed, 4b rebased)
+- **#130 landed** upstream as `a0c043cb` (squashed under Matt's name; maintainer added the complication
+  refresh via `ComplicationDataSourceUpdateRequester` and docs). Promised tile screenshot still owed.
+- **Night 12-05 on the watch (4b build):** `sk` one unbroken run **21:30-07:40 (611 min)**; bedtime hold
+  on 21:59, so the reach-back moved exactly 30 min of `skd` into the night. `skd` hands over at 07:41.
+  A daytime hold 16:58-18:27 (HR ~60, likely a nap) reached back too: `sk` 16:29-18:27.
+  `skin.reachBack` counted 2.
+- **Phone** (now `10.0.0.48:37327`; addresses change, use `adb mdns services`): `skin_medians` gained
+  one entry `34.05@2026-12-05/441` (the clipped night), `skin_cursor` 07:40. Day 12-06 reached the
+  watch with `skinDelta100 = 0`, baseline formed. Work profile still without the app.
+- **"Skin temp now" card** reads 89.4 °F on the watch dashboard (screenshot, scratchpad only).
+- **Drain with skin all day:** day doze 1.57 %/h (15.9 h), bedtime doze 1.90 %/h (15.8 h). Not a
+  controlled comparison (11-26 day doze without skin was 2.24 %/h, debugging partly on).
+- **4b rebased onto upstream/main** (0.7.0 + #130): `f037a0fd`, force-pushed to
+  `upstream/skin-all-day-source`. Conflicts: upstream's paged settings (skin is now a `Toggle`;
+  its explanation is `skinExplanation(state.skinAllDay)`), `PhoneSettings.describe` new params,
+  `Offered` fields, SpO2 string. Gates green. **openlink submodule needs its own
+  `local.properties`** (copy the root one; it is ignored there).
+- **Next:** Matt adds the skin tile to the carousel; screenshot to #130 (comment needs his go);
+  then 4b PR body, opened only after his go.
+
 ### 2026-12-05 (afternoon) — Claude Code (session: PR 4 rebuilt on upstream, split, #130)
 - Upstream moved ~30 commits while Matt travelled (0.6.0 released 12-02, ships #98/#99/#109): vendor
   packages (`vendor/google`, `vendor/samsung`, `SkinSource.isWatchSensor`), phone settings now
