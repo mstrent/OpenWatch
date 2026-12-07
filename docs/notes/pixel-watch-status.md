@@ -363,7 +363,9 @@ Google Health. The existing Samsung paths for them stay untouched.
   a night of batching, drain, per-metric table, Google issue links), the Pixel section of
   `docs/engineering/watch-vendors.md` gains its standard sensors (and the "not known yet" list
   drops the Pixel), a link from `wear-sensor-map.md`. Sensor facts re-read from the 12-05
-  protocol (unchanged from 11-26). Not opened yet: needs Matt's go.
+  protocol (unchanged from 11-26). **Opened [#145](https://github.com/Hale-MTU/OpenWatch/pull/145).**
+- **Next:** watch #143 and #145 for review; once #143 lands, move both devices to the official
+  release (fresh app id, skin baseline restarts, debug pulls go away).
 - Our full research doc moved to `docs/notes/pixel-watch-research.md` (the upstream file takes
   the old name); CLAUDE.md, AGENTS.md and this doc point there.
 - `sync-wiki.py` has no `--check` any more: build to a scratch `--out` to check links.
