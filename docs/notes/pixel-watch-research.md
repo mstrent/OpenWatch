@@ -1,7 +1,11 @@
 # Research: which Pixel Watch sensors an ordinary app can read
 
+> **Fork notes, the full record.** Moved here from `docs/research/` on 2026-12-07. Its verified
+> facts, trimmed, are proposed upstream as `docs/research/pixel-watch-sensor-map.md` (branch
+> `upstream/pixel-watch-sensor-map`); once that lands, it is the reference and this is history.
+
 **Status: steps 1–2 verified on a Pixel Watch 5 on 2026-11-26 (sensor list; Health Services via dumpsys and an on-watch probe), with the vendor app signed in on a consumer account; steps 3–4 (all-day batching and contention) still open.**
-This is the Pixel Watch companion to [wear-sensor-map.md](wear-sensor-map.md), which answers the
+This is the Pixel Watch companion to [wear-sensor-map.md](../research/wear-sensor-map.md), which answers the
 same question for a Galaxy Watch7 from a `dumpsys sensorservice` capture. Nothing below is marked
 verified until a capture exists; everything else is marked **reported** and dated. The motivating
 setup: a Pixel Watch whose family cannot rely on the vendor's health stack (Google Health sign-in

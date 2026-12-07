@@ -16,4 +16,4 @@ ephemeral machine.
 Everything else — architecture map, invariants, rules, verification commands —
 is in `AGENTS.md`, which applies as upstream wrote it except where its
 "Fork" section says otherwise. Sensor facts and open survey questions live in
-`docs/research/pixel-watch-sensor-map.md`; keep them there, don't restate them.
+`docs/notes/pixel-watch-research.md`; keep them there, don't restate them.

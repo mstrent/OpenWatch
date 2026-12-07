@@ -10,7 +10,7 @@ notes of a Pixel Watch 5 effort that several AI assistants and machines take tur
 
 - **Read `docs/notes/pixel-watch-status.md` before working, and update it plus push before
   finishing a session.** It is the durable memory: goal, decisions, verified facts, next
-  actions, session journal. Sensor facts belong in `docs/research/pixel-watch-sensor-map.md`.
+  actions, session journal. Sensor facts belong in `docs/notes/pixel-watch-research.md`.
 - **No code on this branch.** A change is made on its own branch from `upstream/main`, named
   `upstream/<topic>`, pushed to the fork and opened as a pull request upstream. Keep this
   branch current by merging `upstream/main`; since only notes differ, that never conflicts.

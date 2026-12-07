@@ -7,7 +7,7 @@ memory across assistants and machines; chat history is not.
 
 Branch: `pixel-watch-support` (tracks `origin/pixel-watch-support`).
 Upstream: `Hale-MTU/OpenWatch`. Fork: `mstrent/OpenWatch`.
-Sensor facts and open survey questions: [research doc](../research/pixel-watch-sensor-map.md)
+Sensor facts and open survey questions: [research doc](pixel-watch-research.md)
 is the single source of truth for those — do not fork facts into this file.
 
 ## Goal
@@ -354,6 +354,19 @@ Google Health. The existing Samsung paths for them stay untouched.
   permission ≠ network permission, but check what a dependency drags in).
 
 ## Session journal (newest first)
+
+### 2026-12-07 — Claude Code (session: cleanup, Pixel sensor map for upstream)
+- Removed the stale worktrees `OpenWatch-wt-tick` and `-wt-week` (clean, branches pushed).
+- **Sensor map for upstream** on branch `upstream/pixel-watch-sensor-map` (`306ab713`, worktree
+  `OpenWatch-wt-docs`), docs only: new `docs/research/pixel-watch-sensor-map.md` (verified facts
+  only: open sensors and gates, signature-gated ones, Health Services offers/refusals, a day and
+  a night of batching, drain, per-metric table, Google issue links), the Pixel section of
+  `docs/engineering/watch-vendors.md` gains its standard sensors (and the "not known yet" list
+  drops the Pixel), a link from `wear-sensor-map.md`. Sensor facts re-read from the 12-05
+  protocol (unchanged from 11-26). Not opened yet: needs Matt's go.
+- Our full research doc moved to `docs/notes/pixel-watch-research.md` (the upstream file takes
+  the old name); CLAUDE.md, AGENTS.md and this doc point there.
+- `sync-wiki.py` has no `--check` any more: build to a scratch `--out` to check links.
 
 ### 2026-12-06 — Claude Code (session: 4b night check, #130 landed, 4b rebased)
 - **#130 landed** upstream as `a0c043cb` (squashed under Matt's name; maintainer added the complication
