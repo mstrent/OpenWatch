@@ -381,7 +381,7 @@ Google Health. The existing Samsung paths for them stay untouched.
   `f04cf622` (windows on every change, reach-back still all-day only; `apply` stops first, `stop`
   captures all-day for its flush); 3 new tests fail on `8673e5e1`. Gates green. Replies drafted
   (scratchpad `pr143-replies-2.md`), body's Test section updated.
-- **Next:** Matt's go on the two replies and the body, then post. Install `f04cf622` on both
+- Replies posted in both threads and body replaced (12-08). **Next:** await review. Install `f04cf622` on both
   devices (wireless debugging had dropped; phone `--user 0`).
 
 ### 2026-12-07 (evening) — Claude Code (session: #143 review addressed)
