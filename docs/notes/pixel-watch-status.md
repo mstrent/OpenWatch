@@ -26,8 +26,10 @@ data as an ordinary app can actually reach.
   merging `upstream/main`. New work: `upstream/<topic>` branch from `upstream/main`, one PR each.
 - Upstream has the Pixel skin sensor (#96), nights cut to sleep (#98/#99), the wake-up tick
   (#109), the seven-day week chart (#102) and the skin tile and complication (#130). Open:
-  [#143](https://github.com/Hale-MTU/OpenWatch/pull/143), all-day skin and the "now" card.
-- Devices run the #143 build (upstream main + 4b, debug). Phone: install `--user 0` only.
+  [#143](https://github.com/Hale-MTU/OpenWatch/pull/143), all-day skin and the "now" card,
+  reworked after review (2026-12-07). #145 (sensor map) merged.
+- Devices run the reworked #143 build (`8673e5e1`, debug), "Skin temp all day" switched on.
+  Phone: install `--user 0` only.
 - The sections below are history from before; the journal is the latest truth.
 
 ## Status (as of 2026-11-27 night: M0 verified, M1 verified on the watch, no-root vitals closed)
@@ -354,6 +356,30 @@ Google Health. The existing Samsung paths for them stay untouched.
   permission ≠ network permission, but check what a dependency drags in).
 
 ## Session journal (newest first)
+
+### 2026-12-07 (evening) — Claude Code (session: #143 review addressed)
+- **#145 merged.** #143 got a review from the maintainer (10 inline comments). All addressed in
+  `8673e5e1` on `upstream/skin-all-day-source` (merged upstream/main first):
+  - own switch "Skin temp all day" (`skin_all_day`, off by default; `SkinSource.allDay` now means
+    "can"; `RecorderPlan.Plan.skinAllDay` decides; phone shows it via `PhoneSettings`);
+  - reach-back only for a hold `SleepHold` starts at night, over its 10-minute quiet run
+    (`SleepHold.nightQuietRunStart`); bedtime-mode and daytime holds reach back nothing;
+  - `MetricStore.move` (one transaction); `skd` keeps a week; the now card looks across midnight;
+    `WearReadingsSource.skinAllDay` is a lambda defaulting to false;
+  - `health_data_watch_skin` in 16 languages, PRIVACY.md (date 2026-12-07), permissions.md.
+  - Comment 4 (night card counts copied minutes): no code change; reply explains the moved
+    minutes are now only the quiet run judged asleep.
+- `verifyWearCi`, `verifyCi`, translations green. **Replies and the new PR body are drafted, not
+  posted** (scratchpad `pr143-replies.md`, `pr4b-body.md`; copies below if the scratchpad is gone:
+  regenerate from the commit). The body's on-device section still describes the old 30-minute
+  reach-back: replace it after tonight's night.
+- The watch had forgotten this computer (`CERTIFICATE_UNKNOWN` in the adb log): re-paired with
+  "Pair new device" (`adb pair <ip>:<pairing port> <code>`; port from `adb mdns services`).
+- Both devices on `8673e5e1`; phone `--user 0`, work profile checked empty; Matt switched
+  "Skin temp all day" on at 17:13.
+- **Next (12-08 morning):** pull both DBs; check the night hold's start moved ≤10 minutes (or
+  none for bedtime mode; `skin.reachBack` in the protocol), one phone record for the night, the
+  now card after midnight. Then update the PR body, show Matt the replies, post.
 
 ### 2026-12-07 — Claude Code (session: cleanup, Pixel sensor map for upstream)
 - Removed the stale worktrees `OpenWatch-wt-tick` and `-wt-week` (clean, branches pushed).
