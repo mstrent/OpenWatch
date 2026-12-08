@@ -29,6 +29,7 @@ data as an ordinary app can actually reach.
   [#143](https://github.com/Hale-MTU/OpenWatch/pull/143), all-day skin and the "now" card,
   reworked after review (2026-12-07). #145 (sensor map) merged.
 - Devices run the reworked #143 build (`8673e5e1`, debug), "Skin temp all day" switched on.
+  Night 12-07 checked on both (journal 2026-12-08); replies and body await Matt's go.
   Phone: install `--user 0` only.
 - The sections below are history from before; the journal is the latest truth.
 
@@ -356,6 +357,23 @@ Google Health. The existing Samsung paths for them stay untouched.
   permission ≠ network permission, but check what a dependency drags in).
 
 ## Session journal (newest first)
+
+### 2026-12-08 (morning) — Claude Code (session: #143 night check)
+- Night 12-07 on `8673e5e1`, all-day switch on. Watch DB: `sk` 22:00-07:30 in three holds
+  (22:00-02:01, 02:24-03:50, 05:10-07:30); the gaps went to `skd` (Matt up). `skd` writes by
+  day through 10:45.
+- **Reach-back verified by `seq`** (debug protocol was off, so no `skin.reachBack` count, and
+  logcat only reached 10:25): `sk` 02:24-02:33 carry consecutive `seq` 120183-120192, written in
+  one go after 02:23's, so the 02:34 `SleepHold` start moved exactly its 10-minute quiet run.
+  22:00 and 05:10 rows are in order (no move). 05:09 is an `A` (awake) minute, so 05:10 can't be
+  an automatic start (needs 10 quiet minutes): bedtime mode, as designed. Matt to confirm.
+- Phone: `skin_medians` gained one entry `35.25@2026-12-07/385`; `skin_cursor` 12-08 07:30. One
+  record for the night. Work profile (user 10) still has no OpenWatch.
+- Not checked on the device: the now card just after midnight (unit-tested only).
+- The overnight checker never ran: no `sqlite3` CLI on this machine. Use `python3 -I` with the
+  `sqlite3` module. The watch's address changes (now `10.0.0.56`); use the mDNS serial.
+- PR body on-device section rewritten (scratchpad `pr4b-body.md`); replies unchanged. **Next:**
+  Matt reviews both, then post (replies in threads, body via `gh pr edit 143 --body-file`).
 
 ### 2026-12-07 (evening) — Claude Code (session: #143 review addressed)
 - **#145 merged.** #143 got a review from the maintainer (10 inline comments). All addressed in
