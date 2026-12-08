@@ -29,7 +29,7 @@ data as an ordinary app can actually reach.
   [#143](https://github.com/Hale-MTU/OpenWatch/pull/143), all-day skin and the "now" card,
   reworked after review (2026-12-07). #145 (sensor map) merged.
 - Devices run the reworked #143 build (`8673e5e1`, debug), "Skin temp all day" switched on.
-  Night 12-07 checked on both (journal 2026-12-08); replies and body await Matt's go.
+  Night 12-07 checked on both. Second review round fixed in `f04cf622` (journal 2026-12-08).
   Phone: install `--user 0` only.
 - The sections below are history from before; the journal is the latest truth.
 
@@ -372,8 +372,17 @@ Google Health. The existing Samsung paths for them stay untouched.
 - Not checked on the device: the now card just after midnight (unit-tested only).
 - The overnight checker never ran: no `sqlite3` CLI on this machine. Use `python3 -I` with the
   `sqlite3` module. The watch's address changes (now `10.0.0.56`); use the mDNS serial.
-- PR body on-device section rewritten (scratchpad `pr4b-body.md`); replies unchanged. **Next:**
-  Matt reviews both, then post (replies in threads, body via `gh pr edit 143 --body-file`).
+- PR body on-device section rewritten (scratchpad `pr4b-body.md`). Matt (sick, up and down
+  in the night) confirmed the gaps fit.
+- **Second review round (12-08 18:35 UTC):** the maintainer resolved all 10 threads on
+  `8673e5e1` (so the 10 drafted replies were not posted), and left two new comments on
+  `SkinTemperatureRecorder`: hold windows were kept only while all-day was on (switching it
+  during a hold misroutes), and a stop's flush routed by the new all-day value. Both fixed in
+  `f04cf622` (windows on every change, reach-back still all-day only; `apply` stops first, `stop`
+  captures all-day for its flush); 3 new tests fail on `8673e5e1`. Gates green. Replies drafted
+  (scratchpad `pr143-replies-2.md`), body's Test section updated.
+- **Next:** Matt's go on the two replies and the body, then post. Install `f04cf622` on both
+  devices (wireless debugging had dropped; phone `--user 0`).
 
 ### 2026-12-07 (evening) — Claude Code (session: #143 review addressed)
 - **#145 merged.** #143 got a review from the maintainer (10 inline comments). All addressed in
