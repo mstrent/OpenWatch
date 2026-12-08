@@ -381,14 +381,13 @@ Google Health. The existing Samsung paths for them stay untouched.
   `f04cf622` (windows on every change, reach-back still all-day only; `apply` stops first, `stop`
   captures all-day for its flush); 3 new tests fail on `8673e5e1`. Gates green. Replies drafted
   (scratchpad `pr143-replies-2.md`), body's Test section updated.
-- Replies posted in both threads and body replaced (12-08). **Next:** await review. Install `f04cf622` on both
-  devices (wireless debugging had dropped; phone `--user 0`).
-
-### 2026-12-07 (evening) — Claude Code (session: #143 review addressed)
+- Replies posted in both threads and body replaced (12-08). **Next:** await review.
 - **Matt is retiring his test devices** (removing the debug app from his watch and phone,
   12-08). Purpose going forward: OpenWatch on the other Pixel Watches he gives his kids, so they
   need no consumer Gmail account (official release, not the debug build). #143 review fixes can
   be made and tested without a device; an on-device check would need one of those watches.
+
+### 2026-12-07 (evening) — Claude Code (session: #143 review addressed)
 - **#145 merged.** #143 got a review from the maintainer (10 inline comments). All addressed in
   `8673e5e1` on `upstream/skin-all-day-source` (merged upstream/main first):
   - own switch "Skin temp all day" (`skin_all_day`, off by default; `SkinSource.allDay` now means
