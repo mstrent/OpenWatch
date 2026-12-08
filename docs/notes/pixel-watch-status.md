@@ -370,7 +370,7 @@ Google Health. The existing Samsung paths for them stay untouched.
   - Comment 4 (night card counts copied minutes): no code change; reply explains the moved
     minutes are now only the quiet run judged asleep.
 - `verifyWearCi`, `verifyCi`, translations green. **Replies and the new PR body are drafted, not
-  posted** (scratchpad `pr143-replies.md`, `pr4b-body.md`; copies below if the scratchpad is gone:
+  posted** (scratchpad `pr143-replies.md`, `pr4b-body.md`; if the scratchpad is gone,
   regenerate from the commit). The body's on-device section still describes the old 30-minute
   reach-back: replace it after tonight's night.
 - The watch had forgotten this computer (`CERTIFICATE_UNKNOWN` in the adb log): re-paired with
